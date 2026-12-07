@@ -1,3 +1,6 @@
+## 6.4.18
+  - Update Netty dependency to 4.1.141.Final [#296](https://github.com/logstash-plugins/logstash-input-tcp/pull/296)
+
 ## 6.4.17
   - Update Netty dependency to 4.1.138.Final [#289](https://github.com/logstash-plugins/logstash-input-tcp/pull/289)
 
