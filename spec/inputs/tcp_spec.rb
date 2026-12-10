@@ -49,7 +49,9 @@ describe LogStash::Inputs::Tcp, :ecs_compatibility_support do
       end
     end
     if item == nil
-      raise "Elapsed #{Time.now - start} seconds before pop a value"
+      # don't raise: this runs inside an `input(conf) { }` block, which skips `pipeline.shutdown`
+      # when the block raises, and the leaked pipeline thread then blocks the JRuby process exit.
+      warn "Elapsed #{Time.now - start} seconds before pop a value"
     end
     return item
   end
@@ -147,7 +149,9 @@ describe LogStash::Inputs::Tcp, :ecs_compatibility_support do
             puts "Error while writing to the socket #{e.backtrace}"
           end
         end
-        event_count.times.collect { queue_pop_with_timeout(5, queue) }
+        events = []
+        event_count.times { (event = queue_pop_with_timeout(5, queue)) ? events << event : break }
+        events
       end
 
       expect(events.length).to eq(event_count)
